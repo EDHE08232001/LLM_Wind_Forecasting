@@ -26,10 +26,7 @@ def r2(y: np.ndarray, yhat: np.ndarray) -> float:
 
 
 def r2_pearson(y: np.ndarray, yhat: np.ndarray) -> float:
-    """Squared Pearson correlation: the R^2 the paper defines in its Eq. (2).
-
-    Unlike :func:`r2` it ignores bias and scale errors, so it is never lower.
-    """
+    """Squared Pearson correlation: the R^2 the paper defines in its Eq. (2)."""
     y, yhat = np.asarray(y, dtype=np.float64), np.asarray(yhat, dtype=np.float64)
     if len(y) < 2 or y.std() == 0 or yhat.std() == 0:
         return float("nan")
@@ -37,11 +34,7 @@ def r2_pearson(y: np.ndarray, yhat: np.ndarray) -> float:
 
 
 def regression_metrics(y: np.ndarray, yhat: np.ndarray, scale_range: float | None = None) -> dict[str, float]:
-    """MAE / MSE / RMSE / R^2 in kW, plus min-max-scaled versions (paper Table 5 units).
-
-    Scaled metrics divide errors by the min-max range of the training target:
-    MAE_s = MAE / range, MSE_s = MSE / range^2, RMSE_s = RMSE / range.
-    """
+    """MAE / MSE / RMSE / R^2 in kW, plus min-max-scaled versions (paper Table 5 units)."""
     y = np.asarray(y, dtype=np.float64)
     yhat = np.asarray(yhat, dtype=np.float64)
     out = {
@@ -88,10 +81,7 @@ def binned_errors(
 def bootstrap_rmse_diff(
     y: np.ndarray, pred_a: np.ndarray, pred_b: np.ndarray, n_boot: int = 2000, seed: int = 0, block: int = 24
 ) -> dict[str, float]:
-    """Paired (moving-block) bootstrap of RMSE(a) - RMSE(b). Negative = a is better.
-
-    Blocks of ``block`` consecutive hours keep the autocorrelation of errors.
-    """
+    """Paired (moving-block) bootstrap of RMSE(a) - RMSE(b). Negative = a is better."""
     y, a, b = (np.asarray(v, dtype=np.float64) for v in (y, pred_a, pred_b))
     n = len(y)
     rng = np.random.default_rng(seed)

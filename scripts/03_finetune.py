@@ -1,14 +1,4 @@
-"""Fine-tune Chronos-2 with LoRA (default) or QLoRA, then score the best adapter on the test months.
-
-For each input variant, a grid over context length x learning rate is trained on Jan-Aug and scored
-on the Sep-Oct validation months. Adapters are saved under checkpoints/chronos2/<method>/<variant>/.
-
-    python scripts/03_finetune.py                          # LoRA, full grid, every variant in the config
-    python scripts/03_finetune.py --method qlora           # QLoRA (NVIDIA GPU + bitsandbytes)
-    python scripts/03_finetune.py --variants paper_inputs --no-grid
-    python scripts/03_finetune.py --set finetune.num_steps=300
-    python scripts/03_finetune.py --eval-only              # re-score the saved adapters, no training
-"""
+"""Fine-tune Chronos-2 with LoRA (default) or QLoRA, then score the best adapter on the test months."""
 
 from _common import base_arg_parser, load_config
 

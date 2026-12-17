@@ -1,8 +1,4 @@
-"""Synthetic SCADA + weather files with the same formats as the real downloads.
-
-Used by the tests and the smoke config so the whole pipeline can be exercised without downloading anything. The numbers are
-physically plausible but NOT real data; never report results from them.
-"""
+"""Synthetic SCADA + weather files with the same formats as the real downloads."""
 
 from __future__ import annotations
 
@@ -27,8 +23,6 @@ def make_synthetic(out_dir: str | Path, year: int = 2018, seed: int = 0, missing
     rng = np.random.default_rng(seed)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-
-    # ---------------- hourly weather
     hours = pd.date_range(f"{year}-01-01", f"{year}-12-31 23:00", freq="1h")
     n_h = len(hours)
     doy = hours.day_of_year.to_numpy()
@@ -46,7 +40,7 @@ def make_synthetic(out_dir: str | Path, year: int = 2018, seed: int = 0, missing
     ground = toa * (0.75 - 0.5 * cloud / 100) * np.clip(rng.normal(1, 0.05, n_h), 0.7, 1.2)
     precip = np.where(rng.random(n_h) < 0.04 * (cloud / 60), rng.exponential(0.8, n_h), 0.0)
 
-    # wind: AR(1) latent + diurnal + seasonal, Weibull-ish marginal
+    # wind
     z = np.zeros(n_h)
     for i in range(1, n_h):
         z[i] = 0.97 * z[i - 1] + rng.normal(0, 0.25)
@@ -66,8 +60,6 @@ def make_synthetic(out_dir: str | Path, year: int = 2018, seed: int = 0, missing
     )
     weather_path = out_dir / f"weather_merra2_{year}.csv"
     weather_path.write_text(header + weather.to_csv(index=False))
-
-    # ---------------- 10-min SCADA
     ten = pd.date_range(f"{year}-01-01", f"{year}-12-31 23:50", freq="10min")
     n = len(ten)
     ws = np.interp(np.arange(n) / 6.0, np.arange(n_h), ws_h) + rng.normal(0, 0.35, n)
@@ -78,7 +70,7 @@ def make_synthetic(out_dir: str | Path, year: int = 2018, seed: int = 0, missing
     dens10 = np.interp(np.arange(n) / 6.0, np.arange(n_h), density)
     active = theo * (dens10 / 1.225) * rng.normal(0.97, 0.04, n)
     active = np.clip(active, -5, RATED_KW)
-    # curtailment / downtime episodes with zero output
+    # downtime
     for _ in range(25):
         s = rng.integers(0, n - 200)
         active[s:s + rng.integers(6, 150)] = 0.0

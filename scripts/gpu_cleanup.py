@@ -1,13 +1,4 @@
-"""Release accelerator memory and find stale processes that still hold the GPU.
-
-GPU memory belongs to the *process* that allocated it; it is returned when that process
-exits. So "cleaning GPU memory" means (1) emptying the allocator cache of the current
-process (done automatically between stages by the pipeline) and (2) stopping leftover
-Python processes (crashed runs, orphaned DataLoader workers, forgotten REPLs).
-
-    python scripts/gpu_cleanup.py            # report: memory + candidate processes
-    python scripts/gpu_cleanup.py --kill     # also terminate this project's stale python processes
-"""
+"""Release accelerator memory and find stale processes that still hold the GPU."""
 
 from __future__ import annotations
 

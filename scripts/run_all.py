@@ -1,11 +1,4 @@
-"""Run the whole pipeline: download -> prepare -> zero-shot -> fine-tune -> report.
-
-    python scripts/run_all.py                              # everything, real data, LoRA
-    python scripts/run_all.py --method qlora               # QLoRA instead (NVIDIA GPU)
-    python scripts/run_all.py --config configs/smoke.yaml  # fast end-to-end check on synthetic data
-    python scripts/run_all.py --skip download finetune     # leave stages out
-    python scripts/run_all.py --only report                # run just some stages
-"""
+"""Run the whole pipeline: download -> prepare -> zero-shot -> fine-tune -> report."""
 
 import time
 

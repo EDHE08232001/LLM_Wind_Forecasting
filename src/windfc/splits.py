@@ -1,11 +1,4 @@
-"""Chronological split and the :class:`ForecastTask` every evaluation goes through.
-
-The year is split by time: train Jan-Aug, validation Sep-Oct, test Nov-Dec
-(``split`` in the config). A sample is identified by its *target* hour ``T``
-and belongs to the split ``T`` falls in. For horizon ``h`` the forecast is
-issued at the origin ``T - h``. Model inputs may reach back into earlier
-months (that is just the past, not a leak), so every test hour is scored.
-"""
+"""Chronological split and the :class:`ForecastTask` every evaluation goes through."""
 
 from __future__ import annotations
 

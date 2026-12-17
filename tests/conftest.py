@@ -1,9 +1,4 @@
-"""Shared fixtures: synthetic raw data run through the real data pipeline, and a tiny Chronos-2.
-
-The tiny model has the real Chronos-2 architecture (same classes, same module names, so LoRA
-attaches the same way) but a few thousand random weights, so the fast tests need no download.
-Its forecasts are meaningless; the tests only check the plumbing.
-"""
+"""Shared fixtures: synthetic raw data run through the real data pipeline, and a tiny Chronos-2."""
 
 from __future__ import annotations
 

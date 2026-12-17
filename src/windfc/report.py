@@ -1,16 +1,4 @@
-"""Tables and figures built from ``results/metrics.csv`` and ``results/predictions/``.
-
-Outputs under ``results/``:
-
-* ``tables/main_results.{csv,md}``      - every model x horizon x subset on the test months, in kW
-* ``tables/paper_comparison.{csv,md}``  - the paper's Table 5 next to our models, in the paper's units
-* ``tables/slides_results.md``          - the slide table with its TBD row filled in
-* ``tables/finetune_summary.{csv,md}``  - what the LoRA / QLoRA runs selected
-* ``tables/bootstrap.csv``              - paired block-bootstrap CIs (fine-tuned vs zero-shot, vs persistence)
-* ``tables/binned_errors.csv``          - error by wind-speed bin (the paper's weak spot: above 13 m/s)
-* ``figures/*.png``                     - paper comparison, error by wind bin, power curve, sample week,
-                                          fine-tuning curves
-"""
+"""Tables and figures built from ``results/metrics.csv`` and ``results/predictions/``."""
 
 from __future__ import annotations
 
@@ -51,11 +39,6 @@ def model_label(model: str) -> str:
     _, tag, variant = model.split("_", 2)
     how = {"zeroshot": "zero-shot", "lora": "+ LoRA", "qlora": "+ QLoRA"}.get(tag, tag)
     return f"Chronos-2 {how} ({VARIANT_LABELS.get(variant, variant)})"
-
-
-# ---------------------------------------------------------------------------
-# Tables
-# ---------------------------------------------------------------------------
 def to_markdown(df: pd.DataFrame, floatfmt: str = ".4f") -> str:
     def fmt(v):
         if isinstance(v, float | np.floating):
@@ -142,11 +125,6 @@ def finetune_summary(tables: Path) -> pd.DataFrame:
             "train_seconds": i.get("train_seconds"), "device": i.get("device"),
         })
     return pd.DataFrame(rows)
-
-
-# ---------------------------------------------------------------------------
-# Figures
-# ---------------------------------------------------------------------------
 def _plt():
     import matplotlib
 
@@ -216,7 +194,7 @@ def fig_binned(binned: pd.DataFrame, task_name: str, models: list[str], out: Pat
     fig, ax = plt.subplots(figsize=(9.5, 4.4))
     width = 0.8 / max(len(models), 1)
     x = np.arange(len(bins))
-    hatches = ["", "////", "....", "xxxx"]  # tells models of one group apart without relying on colour
+    hatches = ["", "////", "....", "xxxx"]
     seen: dict[str, int] = {}
     for i, m in enumerate(models):
         g = model_group(m)
@@ -303,11 +281,6 @@ def fig_finetune_curves(tables: Path, ckpt_root: Path, out: Path) -> list[Path]:
         ax.legend(fontsize=8)
         paths.append(_save(fig, out / f"finetune_curve_{info['method']}_{info['variant']}.png"))
     return paths
-
-
-# ---------------------------------------------------------------------------
-# Main entry
-# ---------------------------------------------------------------------------
 def make_report(cfg: Config) -> dict[str, Path]:
     banner("Report")
     from .utils import checkpoints_dir
@@ -367,7 +340,6 @@ def make_report(cfg: Config) -> dict[str, Path]:
         chronos = [x for x in ranked if model_group(x) != "reference"]
         if not chronos:
             continue
-        # shown: the best fine-tuned model (else the best zero-shot one), its zero-shot twin, persistence
         tuned = [x for x in chronos if model_group(x) == "finetuned"]
         best = tuned[0] if tuned else chronos[0]
         twin = "chronos2_zeroshot_" + best.split("_", 2)[2]
