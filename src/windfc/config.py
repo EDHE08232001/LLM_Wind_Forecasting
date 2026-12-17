@@ -1,8 +1,4 @@
-"""YAML configuration loading with dotted command-line overrides.
-
-The config is kept as a nested dict wrapped in :class:`Config`, which allows
-both ``cfg["train"]["epochs"]`` and ``cfg.train.epochs`` access.
-"""
+"""YAML configuration loading with dotted command-line overrides."""
 
 from __future__ import annotations
 

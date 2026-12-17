@@ -1,21 +1,4 @@
-"""Load, impute, resample, merge and clean the SCADA + MERRA-2 data.
-
-Pipeline (``build_hourly_dataset``), following Karaman (2023) Sec. 2.1:
-
-1. Load the 10-min SCADA file and reindex it onto a complete 10-min grid
-   (the Kaggle file has 50,530 of 52,560 rows -> 2,030 missing, as in the paper).
-2. Load hourly weather (NASA POWER MERRA-2 or renewables.ninja export).
-3. Impute missing SCADA rows with kNN (k=5). Distances use the weather
-   variables + time-of-day (the SCADA values themselves are absent for
-   missing rows). The imputer is fit on the training period only.
-4. Keep hourly samples ("first" = the on-the-hour record, as the paper
-   "filtered only the hourly data") or hourly means.
-5. Merge with weather on the UTC timestamp.
-6. Compute cleaning flags (cut-in / cut-out, non-positive power, IQR outliers).
-   Rows are *flagged* rather than dropped so the series stays regular for
-   Chronos-2; metrics are reported on all hours and on the "clean" hours the
-   paper kept.
-"""
+"""Load, impute, resample, merge and clean the SCADA + MERRA-2 data."""
 
 from __future__ import annotations
 
@@ -48,11 +31,6 @@ WEATHER_VARS = [
 FLAG_COLUMNS = ["flag_low_wind", "flag_high_wind", "flag_nonpositive_power", "flag_iqr_outlier"]
 
 R_DRY = 287.05  # J / (kg K)
-
-
-# ---------------------------------------------------------------------------
-# Loading
-# ---------------------------------------------------------------------------
 def load_scada(path: str | Path, utc_offset_hours: float = 0.0) -> pd.DataFrame:
     """Load the Kaggle SCADA csv -> DataFrame indexed by (UTC) timestamp."""
     df = pd.read_csv(path, encoding="utf-8-sig")
@@ -145,11 +123,6 @@ def load_weather(path: str | Path) -> pd.DataFrame:
         empty = [c for c in WEATHER_VARS if df[c].isna().all()]
         raise ValueError(f"Weather file {path} has no values for {empty}")
     return df
-
-
-# ---------------------------------------------------------------------------
-# Imputation / resampling / cleaning
-# ---------------------------------------------------------------------------
 def add_direction_components(df: pd.DataFrame, col: str = "wind_direction", prefix: str = "wd") -> pd.DataFrame:
     rad = np.deg2rad(df[col])
     df[f"{prefix}_sin"] = np.sin(rad)
@@ -167,10 +140,7 @@ def knn_impute_scada(
     k: int = 5,
     fit_mask: np.ndarray | None = None,
 ) -> tuple[pd.DataFrame, int]:
-    """Impute missing SCADA rows with kNN on weather + time-of-day features.
-
-    Returns the imputed frame and the number of imputed rows.
-    """
+    """Impute missing SCADA rows with kNN on weather + time-of-day features."""
     df = scada.copy()
     df = add_direction_components(df)
     target_cols = ["active_power", "wind_speed", "wd_sin", "wd_cos"]
@@ -206,7 +176,7 @@ def knn_impute_scada(
     result["active_power"] = out["active_power"]
     result["wind_speed"] = out["wind_speed"].clip(lower=0.0)
     result["wind_direction"] = direction_from_components(out["wd_sin"], out["wd_cos"])
-    # Theoretical power is a deterministic power curve of wind speed: re-derive it.
+    # re-derive theoretical power
     known = df[["wind_speed", "theoretical_power"]].dropna().sort_values("wind_speed")
     curve_ws = known["wind_speed"].to_numpy()
     curve_p = known["theoretical_power"].to_numpy()

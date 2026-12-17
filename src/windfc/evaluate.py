@@ -1,10 +1,4 @@
-"""Scoring: metrics rows appended to ``results/metrics.csv`` and per-run prediction files.
-
-Every prediction vector is aligned with ``task.target_index(split)`` and is in kW.
-Each (split, subset) pair gives one row, where ``subset`` is ``all`` (every hour)
-or ``clean`` (only the hours that pass the paper's cleaning rules, i.e. the rows
-the paper evaluated on).
-"""
+"""Scoring: metrics rows appended to ``results/metrics.csv`` and per-run prediction files."""
 
 from __future__ import annotations
 

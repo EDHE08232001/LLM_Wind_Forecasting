@@ -1,5 +1,4 @@
 #!/bin/zsh
-# =============================================================================
 # Project cleanup for macOS (zsh). With no options it only removes things that
 # are safe to lose and are rebuilt automatically.
 #
@@ -17,7 +16,6 @@
 #   ./cleanup.zsh --gpu-kill      also stop leftover project Python processes (asks first)
 #   ./cleanup.zsh --all           everything above except --venv and --gpu-kill
 #   ./cleanup.zsh --dry-run       only show what would be removed
-# =============================================================================
 set -uo pipefail
 SCRIPT="$0"
 cd "$(dirname "$SCRIPT")"
@@ -35,7 +33,7 @@ for a in "$@"; do
     --gpu-kill) GPU_KILL=1 ;;
     --all) RESULTS=1; CKPT=1; DATA=1; RAW=1; HF=1; PIPC=1 ;;
     --dry-run) DRY=1 ;;
-    -h|--help) sed -n '2,20p' "$SCRIPT"; exit 0 ;;
+    -h|--help) sed -n '2,18p' "$SCRIPT"; exit 0 ;;
     *) echo "Unknown option: $a (try --help)"; exit 1 ;;
   esac
 done

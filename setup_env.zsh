@@ -1,5 +1,4 @@
 #!/bin/zsh
-# =============================================================================
 # Environment setup for macOS (zsh). Creates ./venvMac with PyTorch (MPS on
 # Apple Silicon), Chronos-2, PEFT (LoRA) and the project itself.
 #
@@ -12,7 +11,6 @@
 #
 # Afterwards:  source venvMac/bin/activate
 # (Also runs on Linux with `bash setup_env.zsh`; the environment is then ./venvLinux.)
-# =============================================================================
 set -euo pipefail
 SCRIPT="$0"
 cd "$(dirname "$SCRIPT")"
@@ -23,7 +21,7 @@ CUDA_TAG="${TORCH_CUDA:-}"
 DOWNLOAD=0
 RECREATE=0
 
-usage() { sed -n '2,15p' "$SCRIPT"; exit "${1:-0}"; }
+usage() { sed -n '2,13p' "$SCRIPT"; exit "${1:-0}"; }
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --cpu) FORCE_CPU=1 ;;

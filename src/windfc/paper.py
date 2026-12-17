@@ -1,9 +1,4 @@
-"""Numbers quoted from Karaman (2023), Appl. Sci. 13, 11455, Table 5 (test set).
-
-The paper's networks are NOT re-implemented here; these published values are the
-comparison target. They were obtained on a random 75/25 split of the cleaned
-hourly rows, with errors on the min-max scale (0-1) of active power.
-"""
+"""Numbers quoted from Karaman (2023), Appl. Sci. 13, 11455, Table 5 (test set)."""
 
 from __future__ import annotations
 

@@ -1,8 +1,4 @@
-"""Chronos-2 zero-shot on the validation and test months, plus the two no-training references.
-
-    python scripts/02_zero_shot.py
-    python scripts/02_zero_shot.py --variants paper_inputs
-"""
+"""Chronos-2 zero-shot on the validation and test months, plus the two no-training references."""
 
 from _common import base_arg_parser, load_config
 

@@ -1,14 +1,4 @@
-"""Dataset download helpers.
-
-* SCADA: Kaggle dataset ``berkerisen/wind-turbine-scada-dataset`` (file ``T1.csv``),
-  fetched with the official ``kagglehub`` client; if that fails, the README
-  explains the manual download.
-* Weather: MERRA-2 meteorology for the turbine location from NASA POWER
-  (https://power.larc.nasa.gov, no API key). The paper used the renewables.ninja
-  MERRA-2 export; that API no longer serves 2018 to anonymous users, but a CSV
-  exported from the website can be dropped into ``data/raw`` instead
-  (``data.load_weather`` understands both formats).
-"""
+"""Dataset download helpers."""
 
 from __future__ import annotations
 
@@ -51,11 +41,7 @@ def _get(url: str, retries: int = 4, **kwargs) -> requests.Response:
 
 
 def download_scada(out_csv: Path, force: bool = False) -> Path:
-    """Fetch ``T1.csv`` with Kaggle's official ``kagglehub`` client (anonymous for public datasets).
-
-    If ``kagglehub`` is unavailable or the download fails, follow the manual steps
-    in the README (browser download or the ``curl`` command shown on the Kaggle page).
-    """
+    """Fetch ``T1.csv`` with Kaggle's official ``kagglehub`` client (anonymous for public datasets)."""
     out_csv = Path(out_csv)
     if out_csv.exists() and not force:
         print(f"[download] SCADA already present: {out_csv}")

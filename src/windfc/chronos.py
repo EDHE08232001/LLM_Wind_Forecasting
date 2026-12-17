@@ -1,28 +1,4 @@
-"""Chronos-2 (``amazon/chronos-2``): zero-shot forecasting and LoRA / QLoRA fine-tuning.
-
-Input variants (``chronos.variants`` in the config):
-
-* ``univariate``      - context = past active power only.
-* ``past_covariates`` - + past wind speed / direction / theoretical power / weather.
-  A true forecast: nothing about the target hour is known.
-* ``paper_inputs``    - + the same covariates at the target hours, given as *known
-  future covariates*. This is the information the paper's networks had (same-hour
-  wind speed, theoretical power and weather), so it is the variant to compare with
-  the paper's Table 5. It is an estimation task, not a forecast, unless real wind
-  and weather forecasts replace the observed values.
-
-Evaluation is rolling-origin: for every origin ``t`` the model sees
-``context_length`` hours ending at ``t`` and predicts ``t+1 ... t+H``. The
-prediction for target ``T`` at horizon ``h`` is step ``h`` of the forecast issued
-at ``T - h``.
-
-Fine-tuning uses a small training loop of its own (rather than
-``Chronos2Pipeline.fit``) so that one code path runs on CUDA, MPS and CPU,
-supports QLoRA (frozen base weights in 4-bit NF4 via bitsandbytes, NVIDIA only),
-and can pick the best step by rolling-origin validation RMSE in kW. Step 0 (the
-zero-shot weights) takes part in that selection, so fine-tuning can never make
-the selected model worse on validation.
-"""
+"""Chronos-2 (``amazon/chronos-2``): zero-shot forecasting and LoRA / QLoRA fine-tuning."""
 
 from __future__ import annotations
 
@@ -63,11 +39,6 @@ def load_pipeline(model_id: str = "amazon/chronos-2", device: str | torch.device
     pipe.model.to(dev)
     pipe.model.eval()
     return pipe
-
-
-# ---------------------------------------------------------------------------
-# Input construction
-# ---------------------------------------------------------------------------
 def variant_columns(variant: str, cfg: dict) -> tuple[list[str], list[str]]:
     """Return (past covariate columns, known-future covariate columns) for a variant."""
     covariates = list(cfg["chronos"]["covariates"])
@@ -94,7 +65,6 @@ def build_inputs(df: pd.DataFrame, origins: np.ndarray, variant: str, cfg: dict,
         if past_cols:
             item["past_covariates"] = {c: cov[c][lo:p + 1] for c in past_cols}
         if fut_cols:
-            # Past the end of the data the last value is repeated; those steps are never scored.
             idx = np.clip(np.arange(p + 1, p + 1 + prediction_length), 0, n - 1)
             item["future_covariates"] = {c: cov[c][idx] for c in fut_cols}
         inputs.append(item)
@@ -152,18 +122,12 @@ class ChronosForecaster:
                                      verbose=self.verbose)
             self._cache.update({int(o): p for o, p in zip(todo, preds)})
         q = np.stack([self._cache[int(o)][h - 1] for o in origins])  # (n, 3)
-        q = np.sort(q, axis=1)  # quantile heads are independent and can cross slightly; restore the order
-        # A turbine cannot output less than the lowest power seen in training (about zero).
+        q = np.sort(q, axis=1)  # keep quantiles ordered
         lo, med, hi = (np.clip(q[:, i], task.y_min, None) for i in range(3))
         return med, (lo, hi)
 
     def clear_cache(self) -> None:
         self._cache.clear()
-
-
-# ---------------------------------------------------------------------------
-# Fine-tuning (LoRA / QLoRA)
-# ---------------------------------------------------------------------------
 def _training_inputs(df: pd.DataFrame, mask: np.ndarray, variant: str, cfg: dict, prediction_length: int):
     from chronos.chronos2 import preprocess
 
@@ -190,7 +154,7 @@ def _load_base_model(model_id: str, method: str, device: torch.device):
         bnb_4bit_quant_type="nf4",
         bnb_4bit_use_double_quant=True,
         bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
-        # The small patch-embedding MLPs stay in full precision; only the transformer is quantised.
+
         llm_int8_skip_modules=["input_patch_embedding", "output_patch_embedding"],
     )
     model = Chronos2Model.from_pretrained(model_id, quantization_config=bnb, device_map={"": device.index or 0})
@@ -395,10 +359,7 @@ def load_finetuned(path: Path, device: str | torch.device = "auto"):
 def grid_search_finetune(df: pd.DataFrame, cfg: dict, variant: str, method: str | None = None,
                          device: str = "auto", seed: int = 0, out_root: Path | None = None, grid: bool = True,
                          verbose: bool = True):
-    """Fine-tune over context length x learning rate; keep the best on validation.
-
-    Returns (best pipeline, best info, one summary row per grid point).
-    """
+    """Fine-tune over context length x learning rate; keep the best on validation."""
     fcfg = cfg["finetune"]
     contexts = [int(c) for c in fcfg["context_lengths"]]
     rates = [float(r) for r in fcfg["learning_rates"]]
